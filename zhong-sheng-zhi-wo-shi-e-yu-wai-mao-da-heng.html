@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>重生之我是俄语外贸大亨</title>
+<style>
+  :root{
+    --bg:#f3ead8; --panel:#fffaf0; --panel2:#f8efdb; --ink:#2a2118; --muted:#7a6a55;
+    --line:#e0d0ae; --navy:#1d3557; --gold:#b8860b; --gold2:#d4a017; --red:#b03a2e;
+    --green:#2e7d4f; --chip:#efe3c8; --shadow:0 10px 30px rgba(90,64,20,.18);
+    --bar-bg:#e7d9ba;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1526; --panel:#16213a; --panel2:#1b2947; --ink:#f0e6cf; --muted:#9aa7c2;
+      --line:#2c3d63; --navy:#9db8e8; --gold:#e3b341; --gold2:#f0c75e; --red:#e06c5b;
+      --green:#5cb87f; --chip:#1f2f52; --shadow:0 10px 30px rgba(0,0,0,.45);
+      --bar-bg:#24345a;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:18px 16px 28px}
+  .hidden{display:none !important}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .daypill{background:var(--navy);color:#fff;font-weight:700;font-size:14px;
+    padding:7px 14px;border-radius:999px;letter-spacing:.04em}
+  @media (prefers-color-scheme: dark){ .daypill{background:#27406e;color:#f0e6cf} }
+  .goal{font-size:13px;color:var(--muted)}
+  .goal b{color:var(--gold)}
+  .money-card{background:linear-gradient(135deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+  .money-label{font-size:13px;color:var(--muted);letter-spacing:.12em}
+  .money{font-size:40px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .money .yuan{font-size:22px;color:var(--gold);margin-right:2px}
+  .money-sub{font-size:13px;color:var(--muted);margin-top:2px}
+  .progress{height:10px;background:var(--bar-bg);border-radius:999px;overflow:hidden;margin-top:12px}
+  .progress > div{height:100%;width:3%;border-radius:999px;
+    background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .6s ease}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .stat .s-label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+  .stat .s-val{font-weight:700;font-variant-numeric:tabular-nums}
+  .stat .bar{height:6px;background:var(--bar-bg);border-radius:999px;overflow:hidden;margin-top:7px}
+  .stat .bar > div{height:100%;border-radius:999px;transition:width .6s ease}
+  .bar-trust > div{background:var(--green)} .bar-chan > div{background:var(--navy)}
+  .bar-risk > div{background:var(--red)}
+  @media (prefers-color-scheme: dark){ .bar-chan > div{background:#7ea2dd} }
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:22px 20px;margin-top:16px;box-shadow:var(--shadow)}
+  .tag{display:inline-block;background:var(--chip);color:var(--gold);font-size:12px;font-weight:700;
+    padding:4px 10px;border-radius:999px;letter-spacing:.08em}
+  .tag.memory{background:var(--red);color:#fff}
+  h1{font-size:30px;line-height:1.25;margin:12px 0 10px}
+  h2{font-size:22px;line-height:1.35;margin:12px 0 8px}
+  .story{font-size:16px;line-height:1.75;color:var(--ink)}
+  .story .hl{color:var(--gold);font-weight:700}
+  .choices{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .choice{
+    text-align:left;background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);
+    border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.5;cursor:pointer;
+    min-height:52px;font-family:inherit;transition:border-color .15s, transform .1s;
+  }
+  .choice:active{transform:scale(.985)}
+  .choice:hover{border-color:var(--gold)}
+  .choice .c-title{font-weight:700}
+  .choice .c-hint{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+  .choice:disabled{opacity:.55;cursor:default}
+
+  .result{margin-top:16px;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.7;
+    background:var(--chip);border:1px dashed var(--gold)}
+  .result .delta{font-weight:800}
+  .pos{color:var(--green)} .neg{color:var(--red)}
+  .next-btn{
+    display:block;width:100%;margin-top:14px;border:none;cursor:pointer;font-family:inherit;
+    background:linear-gradient(135deg,var(--gold),var(--gold2));color:#241a05;
+    font-size:17px;font-weight:800;padding:15px;border-radius:14px;min-height:54px;
+  }
+  .next-btn:active{transform:scale(.99)}
+  .ghost-btn{
+    display:block;width:100%;margin-top:10px;cursor:pointer;font-family:inherit;
+    background:transparent;color:var(--ink);border:1.5px solid var(--line);
+    font-size:15px;font-weight:700;padding:13px;border-radius:14px;min-height:50px;
+  }
+
+  .hero{text-align:center;padding:26px 6px 4px}
+  .hero .seal{display:inline-flex;align-items:center;justify-content:center;
+    width:76px;height:76px;border-radius:20px;font-size:38px;font-weight:800;
+    background:linear-gradient(145deg,#27406e,#16213a);color:#f0c75e;
+    border:2px solid var(--gold);box-shadow:var(--shadow)}
+  .hero h1{font-size:34px;margin:16px 0 6px}
+  .hero .sub{color:var(--muted);font-size:15px;line-height:1.7}
+  .rules{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:20px 0 4px}
+  .rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+  .rule .r-num{font-size:20px;font-weight:800;color:var(--gold)}
+  .rule .r-txt{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .rank{font-size:76px;font-weight:900;line-height:1;color:var(--gold)}
+  .end-title{font-size:26px;font-weight:800;margin:10px 0 6px}
+  .end-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;text-align:left}
+  .end-stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .end-stat .e-label{font-size:12px;color:var(--muted)}
+  .end-stat .e-val{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .log{margin-top:16px;font-size:13px;color:var(--muted);line-height:1.9}
+  .log div{border-top:1px dashed var(--line);padding:5px 2px}
+  .toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);
+    padding:11px 20px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;
+    pointer-events:none;transition:opacity .25s, transform .25s;z-index:9;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="screen-start">
+    <div class="hero">
+      <div class="seal" aria-hidden="true">桥</div>
+      <h1>重生之我是<br>俄语外贸大亨</h1>
+      <p class="sub">上一世你在莫斯科打了十三年工，攒下的经验全带回来了。<br>
+      眼睛一睁——回到 <b>2016 年</b>，口袋里只有 <b>3 万块</b>，<br>
+      但你知道未来十年中俄贸易会怎么走。</p>
+    </div>
+    <div class="rules">
+      <div class="rule"><div class="r-num">90 天</div><div class="r-txt">30 个回合<br>每回合 3 天</div></div>
+      <div class="rule"><div class="r-num">¥100万</div><div class="r-txt">90 天内做到<br>就是大亨</div></div>
+      <div class="rule"><div class="r-num">3 条命</div><div class="r-txt">信任 · 渠道 · 风险<br>别让风险爆表</div></div>
+    </div>
+    <div class="card">
+      <p class="story">你的本钱：<span class="hl">一口流利俄语</span>、<span class="hl">重生记忆</span>、<span class="hl">3 万元启动资金</span>。
+      选品、找客户、谈价格、躲坑——每一步都算数。资金归零或风险爆表，游戏提前结束。</p>
+      <button class="next-btn" id="btn-start">睁开眼，开始搞钱 →</button>
+    </div>
+  </section>
+
+  <section id="screen-game" class="hidden">
+    <div class="topbar">
+      <span class="daypill" id="day-pill">第 1 / 90 天</span>
+      <span class="goal">目标 <b>¥1,000,000</b></span>
+    </div>
+    <div class="money-card">
+      <div class="money-label">我的资金</div>
+      <div class="money"><span class="yuan">¥</span><span id="money-num">30,000</span></div>
+      <div class="money-sub" id="money-sub">离大亨还差 ¥970,000</div>
+      <div class="progress"><div id="money-bar"></div></div>
+      <div class="stats">
+        <div class="stat">
+          <div class="s-label"><span>客户信任</span><span class="s-val" id="v-trust">30</span></div>
+          <div class="bar bar-trust"><div id="b-trust" style="width:30%"></div></div>
+        </div>
+        <div class="stat">
+          <div class="s-label"><span>渠道人脉</span><span class="s-val" id="v-chan">20</span></div>
+          <div class="bar bar-chan"><div id="b-chan" style="width:20%"></div></div>
+        </div>
+        <div class="stat">
+          <div class="s-label"><span>风险值</span><span class="s-val" id="v-risk">10</span></div>
+          <div class="bar bar-risk"><div id="b-risk" style="width:10%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="event-card">
+      <span class="tag" id="ev-tag">开局</span>
+      <h2 id="ev-title"></h2>
+      <p class="story" id="ev-story"></p>
+      <div class="choices" id="ev-choices"></div>
+      <div class="result hidden" id="ev-result"></div>
+      <button class="next-btn hidden" id="btn-next">继续 →</button>
+    </div>
+    <div class="log" id="log"></div>
+  </section>
+
+  <section id="screen-end" class="hidden">
+    <div class="hero">
+      <div class="rank" id="end-rank">S</div>
+      <div class="end-title" id="end-title"></div>
+      <p class="sub" id="end-story"></p>
+    </div>
+    <div class="end-stats">
+      <div class="end-stat"><div class="e-label">最终资金</div><div class="e-val" id="end-money"></div></div>
+      <div class="end-stat"><div class="e-label">用时</div><div class="e-val" id="end-days"></div></div>
+      <div class="end-stat"><div class="e-label">客户信任</div><div class="e-val" id="end-trust"></div></div>
+      <div class="end-stat"><div class="e-label">渠道人脉</div><div class="e-val" id="end-chan"></div></div>
+    </div>
+    <button class="next-btn" id="btn-copy">复制战绩，发给朋友挑战</button>
+    <button class="ghost-btn" id="btn-again">再重生一次</button>
+  </section>
+
+</div>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+(function(){
+  "use strict";
+  var GOAL = 1000000, TURNS = 30;
+  var S, used, logItems;
+
+  var EVENTS = [
+    {tag:"选品", title:"义乌小商品城，货架望不到头",
+     story:"3 万块本钱，选什么卖到俄罗斯？上一世的记忆告诉你：<span class='hl'>冬季用品和手机配件</span>在俄语区常年好卖，但压货就是压命。",
+     choices:[
+       {t:"进一批保暖手套+帽子", h:"冬天快到了，莫斯科零下二十度", r:"货一到莫斯科就被批发商包圆了，俄语谈价你占尽便宜。", e:{money:26000,trust:6,chan:4}},
+       {t:"进手机壳和数据线", h:"轻小件，运费便宜，走量", r:"走量不错，就是利润薄，忙活一圈赚个辛苦钱。", e:{money:12000,trust:3,chan:3}},
+       {t:"先不进货，做代采抽佣", h:"零库存，帮俄商在义乌找货", r:"没压一分钱货，抽佣到手，还攒下了第一批客户名单。", e:{money:9000,trust:8,chan:8}}
+     ]},
+    {tag:"客户", title:"莫斯科客户安德烈找上门",
+     story:"安德烈在 VK 上看到你的俄语帖子，想订一批建材。他张口就是：<span class='hl'>「先发货，后付款，咱们是朋友。」</span>",
+     choices:[
+       {t:"坚持 30% 定金，尾款见提单", h:"规矩立住，生意长久", r:"安德烈嘟囔了两句，还是打了定金。这一单稳稳落袋。", e:{money:34000,trust:10,chan:2}},
+       {t:"全款赊账，赌他的人品", h:"高风险高回报", r:"安德烈如期全款到账，还多订了一批——赌对了。", e:{money:68000,trust:6}, p:0.45, fr:"货发了，人没了。安德烈电话变成空号，这一课值这个价。", fe:{money:-22000,trust:-4,risk:8}},
+       {t:"小单试水，先发样品单", h:"慢，但安全", r:"样品单顺利回款，安德烈成了你的长期客户。", e:{money:14000,trust:12,chan:6}}
+     ]},
+    {tag:"汇率", title:"卢布一夜贬值 8%",
+     story:"新闻里卢布跳水，你手里还有一笔卢布货款没结。上一世你记得：<span class='hl'>这波贬值还会继续，但一个月后会反弹。</span>",
+     choices:[
+       {t:"立刻结汇，落袋为安", h:"少赚一点，睡个好觉", r:"结汇到手，虽然汇率难看，但钱是自己的了。", e:{money:6000,risk:-6}},
+       {t:"按记忆等反弹再结", h:"重生记忆，值钱就值在这", r:"一个月后卢布果然反弹，你比同行多赚了一截。", e:{money:24000,trust:2}},
+       {t:"反手囤一批卢布等升值", h:"胆子大，步子也大", r:"卢布反弹超预期，囤的这批大赚一笔。", e:{money:42000}, p:0.5, fr:"反弹没等到，又跌一波。囤的卢布缩水，肉疼。", fe:{money:-18000,risk:6}}
+     ]},
+    {tag:"物流", title:"中欧班列舱位告急",
+     story:"旺季来了，班列舱位一天一个价。你的货在仓库里多躺一天，客户就多催一天。",
+     choices:[
+       {t:"加钱抢舱位，保时效", h:"信誉比运费贵", r:"货准时到站，客户在群里夸你靠谱，新单子跟着来了。", e:{money:18000,trust:10,chan:4}},
+       {t:"走海运慢慢漂", h:"省钱，但要等 40 天", r:"运费省了，客户等得直跳脚，尾款拖了半个月。", e:{money:4000,trust:-8}},
+       {t:"拼柜找同行分摊", h:"多打几个电话的事", r:"拼柜成功，运费砍半，还认识了两个同行朋友。", e:{money:16000,chan:8}}
+     ]},
+    {tag:"重生记忆", memory:true, title:"你想起一个爆款",
+     story:"重生记忆闪回：<span class='hl'>明年俄语区会爆火一款中国产的电热毯</span>，现在进价只要十几块。现在囤，就是抄底。",
+     choices:[
+       {t:"押上大半资金囤电热毯", h:"记忆不会骗人……吧", r:"爆款如期而至，你的仓库成了同行眼里的金矿。", e:{money:88000,chan:6,risk:4}},
+       {t:"小囤一批试试水", h:"留一手", r:"小赚一笔，眼睁睁看着别人赚大的，有点酸。", e:{money:28000}},
+       {t:"不信记忆，只信订单", h:"稳扎稳打", r:"你按部就班做着手里的单子，错过了风口，也避开了风险。", e:{money:8000,trust:4,risk:-4}}
+     ]},
+    {tag:"展会", title:"莫斯科建材展，摊位费不便宜",
+     story:"展会三天，摊位加差旅要花一笔。你俄语流利，站在摊位前就是活招牌。",
+     choices:[
+       {t:"咬牙参展，亲自站台", h:"俄语优势，面对面最管用", r:"三天聊了四十多个客户，名片收了一沓，后续订单不断。", e:{money:30000,trust:8,chan:14}},
+       {t:"只去逛展，不设摊", h:"省钱，蹭人脉", r:"蹭到了几个客户，也摸清了竞品价格，不亏。", e:{money:8000,chan:7}},
+       {t:"不去，线上开发客户", h:"VK+Telegram 广撒网", r:"线上聊了不少，但成交率一般。", e:{money:6000,chan:5}}
+     ]},
+    {tag:"坑", title:"「包清关」找上门",
+     story:"有人拍胸脯：<span class='hl'>「灰色清关，税费全免，价格是正规的一半。」</span>上一世你见过太多人栽在这上面。",
+     choices:[
+       {t:"拒绝，走正规报关", h:"慢一点，睡得着", r:"正规清关多花了点钱，但货证齐全，客户更信任你了。", e:{money:10000,trust:8,risk:-8}},
+       {t:"试一票小的", h:"就一次，应该没事", r:"这一票居然顺顺利利过了，省下的税费全是利润。", e:{money:38000,risk:14}, p:0.55, fr:"货被海关扣了，补税加罚款，之前的利润全吐回去。", fe:{money:-26000,risk:20,trust:-6}},
+       {t:"在同行群里发预警", h:"顺便立个靠谱人设", r:"同行群里一片感谢，你成了「靠谱」的代名词。", e:{money:4000,trust:10,chan:8,risk:-4}}
+     ]},
+    {tag:"副业", title:"有人请你做俄语翻译",
+     story:"一家工厂要接待俄罗斯客户，开价一天 2000 请你陪同翻译。你的俄语，可是上一世十三年的功力。",
+     choices:[
+       {t:"接！顺便摸清工厂底价", h:"赚钱+情报，一举两得", r:"翻译费到手，还摸到了工厂的真实底价，以后谈判心里有数。", e:{money:10000,chan:8}},
+       {t:"接，但只做翻译不打听", h:"职业操守", r:"工厂老板对你印象极好，说以后有单先想着你。", e:{money:8000,trust:6,chan:4}},
+       {t:"没空，专注自己的生意", h:"时间就是钱", r:"你把时间花在自己的客户上，也没闲着。", e:{money:7000,trust:3}}
+     ]},
+    {tag:"大单", title:"钢板大单，客户压价狠",
+     story:"聊城钢板出口俄罗斯，一单顶十单。但客户把价格压到成本线，<span class='hl'>还要求 60 天账期</span>。",
+     choices:[
+       {t:"接，薄利换规模和口碑", h:"先把盘子做大", r:"单子做完，行业里都知道你能接大单，后续询价翻倍。", e:{money:46000,trust:8,chan:10,risk:4}},
+       {t:"硬气还价，守住利润", h:"俄语谈判桌上你没怕过谁", r:"客户被你的专业说服了，按你的价格签了。", e:{money:72000,trust:4}, p:0.6, fr:"客户转身找了别人，这一单黄了。", fe:{money:-2000,trust:-3}},
+       {t:"要求预付一半再谈", h:"账期可以，风险共担", r:"客户让步了，预付到账，单子稳稳推进。", e:{money:52000,trust:6,risk:-2}}
+     ]},
+    {tag:"电商", title:"俄语区跨境电商风口",
+     story:"Ozon 和 Wildberries 上中国卖家越来越多。你懂俄语、懂选品，<span class='hl'>这简直是为你量身定做的赛道</span>。",
+     choices:[
+       {t:"开店，俄语商品卡自己写", h:"你的俄语就是护城河", r:"商品卡写得比本地卖家还地道，转化率碾压同行。", e:{money:40000,chan:8,trust:4}},
+       {t:"先帮别人代运营抽佣", h:"轻资产练手", r:"代运营三家店，佣金稳定，还摸透了平台规则。", e:{money:20000,chan:6}},
+       {t:"观望，平台规则太复杂", h:"再等等", r:"你观望了一阵，风口不等人，同行已经跑远了。", e:{money:3000}}
+     ]},
+    {tag:"危机", title:"客户突然说不要货了",
+     story:"货都生产完了，客户一句<span class='hl'>「市场不好，这批先不要了」</span>。定金只收了两成。",
+     choices:[
+       {t:"俄语电话连环谈，降价出货", h:"止损优先", r:"降价一成，客户勉强收了货，损失控制住了。", e:{money:6000,trust:-2}},
+       {t:"转卖给其他客户", h:"渠道广的好处", r:"另一个客户正好缺货，原价接盘，还夸你供货快。", e:{money:30000,chan:4}, p:0.65, fr:"找了一圈没人接盘，货压在仓库里贬值。", fe:{money:-16000,risk:6}},
+       {t:"按合同追究，定金不退", h:"规矩就是规矩", r:"定金没收，货慢慢处理，圈子里都知道你不好糊弄。", e:{money:12000,trust:2,risk:2}}
+     ]},
+    {tag:"人脉", title:"老同学在口岸工作",
+     story:"多年不见的老同学聚会，他现在在口岸工作。酒过三巡，他说：<span class='hl'>「有事打招呼。」</span>",
+     choices:[
+       {t:"只请教政策，不走后门", h:"信息就是钱，合规更长久", r:"他把最新查验政策讲得明明白白，你提前避开了好几个坑。", e:{money:14000,chan:8,risk:-6}},
+       {t:"托他「关照」你的货柜", h:"捷径诱人", r:"货柜一路绿灯，时效快了一半，客户惊呆了。", e:{money:30000,risk:16}, p:0.6, fr:"风声紧，他被约谈，你的货也被重点关照了——反向的。", fe:{money:-14000,risk:18,chan:-4}},
+       {t:"纯叙旧，不谈生意", h:"朋友就是朋友", r:"一顿饭吃得舒坦，多个朋友多条路。", e:{money:2000,chan:5}}
+     ]},
+    {tag:"重生记忆", memory:true, title:"你想起一场制裁风波",
+     story:"记忆里：<span class='hl'>几个月后一轮制裁会让某些品类断供，价格翻倍</span>。现在囤货，等于提前占位——但也可能被政策反噬。",
+     choices:[
+       {t:"提前囤一批紧缺货", h:"富贵险中求", r:"断供如期而至，你的货成了抢手货，价格你说了算。", e:{money:96000,risk:8,chan:4}},
+       {t:"只囤自己客户需要的量", h:"保供不断，细水长流", r:"客户的货没断，他们把你当救命恩人，订单全给你了。", e:{money:44000,trust:14}},
+       {t:"不掺和，现金为王", h:"落袋为安", r:"你看着同行有的暴富有的爆仓，心里很平静。", e:{money:6000,risk:-6}}
+     ]},
+    {tag:"团队", title:"一个人忙不过来了",
+     story:"订单越来越多，你一天接 80 个电话。招人、找合伙人、还是硬扛？",
+     choices:[
+       {t:"招个俄语应届生培养", h:"工资不高，潜力大", r:"小伙子学得快，你终于能腾出手谈大客户了。", e:{money:22000,chan:6,trust:4}},
+       {t:"找合伙人分担", h:"有钱一起赚，有坑一起跳", r:"合伙人靠谱，分工明确，盘子越做越大。", e:{money:38000,chan:10}, p:0.7, fr:"合伙人卷走了一批客户资源，元气大伤。", fe:{money:-20000,trust:-8,risk:6}},
+       {t:"上工具，自动化处理单据", h:"AI+表格，效率翻倍", r:"单据、报价、跟进全自动化，一个人顶三个人。", e:{money:24000,risk:-4}}
+     ]},
+    {tag:"节日", title:"新年将至，俄商过节",
+     story:"俄罗斯新年假期长，客户都要放假。节前最后一波备货潮，<span class='hl'>也是送礼维护关系的好时机</span>。",
+     choices:[
+       {t:"给核心客户寄中国年货礼盒", h:"小钱办大事", r:"客户收到茶叶和瓷器，感动得发了朋友圈，节后订单翻倍。", e:{money:26000,trust:14,chan:4}},
+       {t:"节前冲刺出货，抢备货潮", h:"时间就是订单", r:"赶在假期前把货发完，客户仓库满满当当。", e:{money:32000,trust:4}},
+       {t:"也给自己放个假", h:"劳逸结合", r:"休息好了，脑子清醒，节后谈判状态拉满。", e:{money:5000,risk:-4,trust:2}}
+     ]},
+    {tag:"价格战", title:"同行恶意低价抢客户",
+     story:"一个同行报出低于成本的价格，你的老客户动摇了。跟，还是不跟？",
+     choices:[
+       {t:"不跟价，拼服务和交期", h:"你的俄语售后无可替代", r:"客户试了低价货，质量翻车，又回来找你，还加了量。", e:{money:28000,trust:12}},
+       {t:"跟价，亏本保客户", h:"先活下来再说", r:"客户保住了，利润没了，忙了个寂寞。", e:{money:2000,trust:4,risk:4}},
+       {t:"开发新客户，不恋战", h:"渠道广，不怕丢一个", r:"新客户补上了缺口，还比老客户爽快。", e:{money:24000,chan:8}}
+     ]},
+    {tag:"退税", title:"出口退税，钱在路上",
+     story:"退税款迟迟不到，单证有点小瑕疵。找代理加急，还是自己跑？",
+     choices:[
+       {t:"自己研究政策，补齐单证", h:"学会了就是一辈子的本事", r:"单证补齐，退税到账，还顺手帮同行解决了问题，口碑+1。", e:{money:30000,trust:4,chan:4}},
+       {t:"找代理，花钱买时间", h:"专业的事交给专业的人", r:"代理搞定，扣完费用还剩不少。", e:{money:20000}},
+       {t:"先不管，忙别的", h:"钱在路上，总会到的", r:"拖着拖着过了申报期，一部分退税打了水漂。", e:{money:-8000,risk:4}}
+     ]},
+    {tag:"直播", title:"俄语直播带货，敢不敢上",
+     story:"平台邀请你开俄语直播间卖中国货。镜头前说俄语，你上一世练了十三年。",
+     choices:[
+       {t:"上！俄语直播，亲自带货", h:"你的主场", r:"直播间俄语区观众直呼「这中国卖家俄语比我还好」，卖爆了。", e:{money:54000,chan:12,trust:6}},
+       {t:"先录短视频试水", h:"稳一点", r:"短视频小火，粉丝涨了不少，带货慢慢起量。", e:{money:18000,chan:8}},
+       {t:"不露脸，专注 B2B", h:"闷声发财", r:"B2B 订单稳扎稳打，也没耽误赚钱。", e:{money:16000,trust:4}}
+     ]},
+    {tag:"仓库", title:"莫斯科海外仓，租不租",
+     story:"海外仓能实现本地发货，时效从 30 天变 3 天。但租金和压货都是真金白银。",
+     choices:[
+       {t:"租！本地发货就是竞争力", h:"时效即王道", r:"本地发货后客户体验拉满，复购率翻倍。", e:{money:48000,trust:10,chan:6,risk:4}},
+       {t:"和同行合租分摊", h:"抱团取暖", r:"合租省了一半租金，还共享了尾程渠道。", e:{money:30000,chan:8}},
+       {t:"不租，继续跨境直发", h:"轻资产", r:"时效吃亏，丢了几个急单，但现金流健康。", e:{money:8000,risk:-4}}
+     ]},
+    {tag:"验厂", title:"大客户要来验厂",
+     story:"俄罗斯连锁零售商要派人来中国验厂，通过了就是<span class='hl'>年度框架订单</span>。工厂那边有点拿不出手。",
+     choices:[
+       {t:"换一家靠谱工厂，亲自陪同", h:"俄语陪同，全程把控", r:"验厂顺利通过，框架订单签下来了，未来一年不愁单。", e:{money:66000,trust:12,chan:6}},
+       {t:"就用老工厂，赌一把", h:"省事", r:"老工厂超常发挥，验厂居然过了。", e:{money:60000,trust:6}, p:0.5, fr:"工厂管理太乱，验厂没过，大单飞了。", fe:{money:-6000,trust:-8}},
+       {t:"先小单合作，延后验厂", h:"用实力说话", r:"小单交付完美，客户主动把验厂改成了走过场。", e:{money:36000,trust:10}}
+     ]},
+    {tag:"回款", title:"尾款拖了 45 天",
+     story:"客户说资金周转困难，尾款一拖再拖。你手里还有他的下一批货没发。",
+     choices:[
+       {t:"扣货谈判：结清尾款才发货", h:"筹码在手", r:"客户三天内结清了，还道了歉。规矩立住了。", e:{money:34000,trust:4}},
+       {t:"再宽限一个月，维护关系", h:"和气生财", r:"客户缓过劲来，尾款加新订单一起到了。", e:{money:30000,trust:8}, p:0.6, fr:"宽限变赖账，尾款彻底没了下文。", fe:{money:-24000,trust:-4,risk:6}},
+       {t:"找保理公司接手", h:"花钱买确定性", r:"保理公司接手，你拿到八成款项，省心。", e:{money:22000,risk:-4}}
+     ]},
+    {tag:"选品", title:"客户点名要一批农机配件",
+     story:"俄罗斯农场主急需拖拉机配件，国内厂家多如牛毛，质量参差不齐。",
+     choices:[
+       {t:"亲自跑厂家验货", h:"眼见为实", r:"验货把关，配件零故障，农场主把同行都介绍给你。", e:{money:38000,trust:12,chan:8}},
+       {t:"网上找最便宜的", h:"利润最大化", r:"便宜货居然质量过关，利润拉满。", e:{money:44000}, p:0.5, fr:"配件尺寸不对，整批退货，运费自己扛。", fe:{money:-18000,trust:-10}},
+       {t:"发样品确认再量产", h:"慢工出细活", r:"样品确认无误，量产顺利，客户追加了订单。", e:{money:30000,trust:8}}
+     ]},
+    {tag:"重生记忆", memory:true, title:"你想起一波防护用品行情",
+     story:"记忆深处：<span class='hl'>某一年防护用品会全球紧缺</span>。现在布局生产线太早，但囤点原料……",
+     choices:[
+       {t:"悄悄囤一批熔喷布", h:"提前布局", r:"行情来临时你的原料成了硬通货，赚得盆满钵满。", e:{money:110000,risk:6}},
+       {t:"只做信息差，介绍渠道抽佣", h:"不压货，赚佣金", r:"佣金拿到手软，还不用操心库存。", e:{money:42000,chan:6}},
+       {t:"太远了，先顾眼前", h:"活在当下", r:"你专注手头的生意，稳步增长。", e:{money:10000,trust:4}}
+     ]},
+    {tag:"品牌", title:"做自己的品牌，还是继续代工",
+     story:"贴牌代工利润薄，自有品牌前期烧钱。你的俄语商标都想好了：<span class='hl'>«Мост»（桥）</span>。",
+     choices:[
+       {t:"注册俄语商标，做品牌", h:"长远布局", r:"品牌在俄语区慢慢打响，溢价空间打开了。", e:{money:36000,trust:8,chan:8}},
+       {t:"继续代工，现金流优先", h:"先活下去", r:"代工订单稳定，现金流健康，就是天花板明显。", e:{money:20000,risk:-4}},
+       {t:"双线并行", h:"代工养品牌", r:"两条腿走路，累是累，盘子越做越大。", e:{money:32000,chan:6,risk:4}}
+     ]},
+    {tag:"危机", title:"仓库半夜冒烟了",
+     story:"半夜接到电话：仓库冒烟。你的货都在里面。保险……你买了吗？",
+     choices:[
+       {t:"之前买了财产险", h:"未雨绸缪", r:"只是电线短路，虚惊一场。保险公司还赔了停工损失。", e:{money:8000,risk:-6}},
+       {t:"没买保险，连夜抢货", h:"能救多少救多少", r:"抢救及时，只损失了一点边角料。", e:{money:-4000}, p:0.6, fr:"火势蔓延，一半库存烧没了。这一夜白了头。", fe:{money:-42000,risk:10}},
+       {t:"货早就分仓存放了", h:"鸡蛋不放一个篮子", r:"分仓救了你，损失微乎其微，同行都来取经。", e:{money:6000,chan:6,risk:-4}}
+     ]},
+    {tag:"谈判", title:"客户要独家代理权",
+     story:"大客户提出：<span class='hl'>「给我俄罗斯独家代理，我保证年销量。」</span>条件诱人，但绑死在一棵树上……",
+     choices:[
+       {t:"签，但加销量对赌条款", h:"达不到量，独家自动解除", r:"对赌条款护体，客户拼命卖货，你躺着收钱。", e:{money:58000,trust:8,risk:-2}},
+       {t:"拒绝独家，多渠道并行", h:"不把鸡蛋放一个篮子", r:"多渠道开花，总销量比独家还高。", e:{money:40000,chan:10}},
+       {t:"直接签，先拿下再说", h:"落袋为安", r:"客户拿到独家后全力推广，销量爆发。", e:{money:70000}, p:0.55, fr:"客户拿到独家却不推货，你被锁死了一年。", fe:{money:-12000,chan:-8,risk:6}}
+     ]},
+    {tag:"学习", title:"同行都在学 AI 工具",
+     story:"有人用 AI 写俄语商品卡、做报价单，效率是你的三倍。学，还是不学？",
+     choices:[
+       {t:"学！AI+你的俄语=王炸", h:"工具放大专业", r:"报价、商品卡、客服话术全提速，你一个人顶一个团队。", e:{money:34000,chan:6,risk:-4}},
+       {t:"招个会 AI 的年轻人", h:"花钱买效率", r:"年轻人上手快，团队效率翻倍。", e:{money:24000,chan:4}},
+       {t:"手工活更靠谱", h:"老派作风", r:"你的手工报价依然精准，就是慢，丢了几个急单。", e:{money:8000,trust:4}}
+     ]},
+    {tag:"口岸", title:"满洲里口岸大堵车",
+     story:"口岸排队排到怀疑人生，你的货卡在路上。客户天天催。",
+     choices:[
+       {t:"改走其他口岸分流", h:"多口岸布局", r:"分流成功，货准时到，还多了一条备用线路。", e:{money:22000,trust:6,chan:6}},
+       {t:"空运补发急件", h:"贵，但保命", r:"空运费肉疼，但客户保住了。", e:{money:10000,trust:8}},
+       {t:"等，排队总会排到", h:"听天由命", r:"等了半个月，客户把下一单给了别人。", e:{money:-6000,trust:-8}}
+     ]},
+    {tag:"终局冲刺", title:"第 80 天，有人要收购你的渠道",
+     story:"一家大公司看中你的俄语客户渠道，开价收购。你这 80 天攒下的家底，值多少钱？",
+     choices:[
+       {t:"不卖，我要自己做大亨", h:"野心不止于此", r:"你拒绝了收购，继续冲刺。故事还没结束。", e:{money:20000,trust:6,chan:6}},
+       {t:"卖一部分股权，换资源", h:"借力打力", r:"拿到资金和物流资源，盘子一下子做大了。", e:{money:80000,chan:10,risk:4}},
+       {t:"谈个好价钱，全卖", h:"落袋为安", r:"收购价谈到满意，现金落袋。", e:{money:140000}, p:0.65, fr:"尽调时对方压价，你一气之下谈崩了，时间也耽误了。", fe:{money:4000,risk:4}}
+     ]}
+  ];
+
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return Math.round(n).toLocaleString("zh-CN"); }
+  function clamp(v){ return Math.max(0, Math.min(100, v)); }
+
+  function reset(){
+    S = { money:30000, trust:30, chan:20, risk:10, turn:0 };
+    used = {}; logItems = [];
+    $("log").innerHTML = "";
+  }
+
+  function renderStats(){
+    $("day-pill").textContent = "第 " + Math.min(90, S.turn*3+1) + " / 90 天";
+    $("money-num").textContent = fmt(S.money);
+    var left = GOAL - S.money;
+    $("money-sub").textContent = left > 0 ? ("离大亨还差 ¥" + fmt(left)) : "已达成大亨目标！继续冲刺更高评级";
+    $("money-bar").style.width = Math.max(2, Math.min(100, S.money/GOAL*100)) + "%";
+    $("v-trust").textContent = S.trust; $("b-trust").style.width = S.trust + "%";
+    $("v-chan").textContent = S.chan;   $("b-chan").style.width = S.chan + "%";
+    $("v-risk").textContent = S.risk;   $("b-risk").style.width = S.risk + "%";
+  }
+
+  function pickEvent(){
+    if (S.turn === 26 && !used[EVENTS.length-1]) { used[EVENTS.length-1]=1; return EVENTS[EVENTS.length-1]; }
+    var pool = [];
+    for (var i=0;i<EVENTS.length-1;i++) if(!used[i]) pool.push(i);
+    if (!pool.length){ used = {}; for (var j=0;j<EVENTS.length-1;j++) pool.push(j); }
+    var idx = pool[Math.floor(Math.random()*pool.length)];
+    used[idx] = 1;
+    return EVENTS[idx];
+  }
+
+  function showEvent(){
+    renderStats();
+    var ev = pickEvent();
+    var tag = $("ev-tag");
+    tag.textContent = ev.memory ? "★ 重生记忆" : ev.tag;
+    tag.className = "tag" + (ev.memory ? " memory" : "");
+    $("ev-title").textContent = ev.title;
+    $("ev-story").innerHTML = ev.story;
+    $("ev-result").classList.add("hidden");
+    $("btn-next").classList.add("hidden");
+    var box = $("ev-choices");
+    box.innerHTML = "";
+    ev.choices.forEach(function(c){
+      var b = document.createElement("button");
+      b.className = "choice";
+      b.innerHTML = "<span class='c-title'>" + c.t + "</span><span class='c-hint'>" + c.h + "</span>";
+      b.addEventListener("click", function(){ choose(ev, c, b); });
+      box.appendChild(b);
+    });
+  }
+
+  function deltaText(e){
+    var parts = [];
+    if (e.money) parts.push("<span class='delta " + (e.money>0?"pos":"neg") + "'>资金 " + (e.money>0?"+":"−") + "¥" + fmt(Math.abs(e.money)) + "</span>");
+    if (e.trust) parts.push("<span class='delta " + (e.trust>0?"pos":"neg") + "'>信任 " + (e.trust>0?"+":"") + e.trust + "</span>");
+    if (e.chan)  parts.push("<span class='delta " + (e.chan>0?"pos":"neg") + "'>渠道 " + (e.chan>0?"+":"") + e.chan + "</span>");
+    if (e.risk)  parts.push("<span class='delta " + (e.risk<0?"pos":"neg") + "'>风险 " + (e.risk>0?"+":"") + e.risk + "</span>");
+    return parts.join(" · ");
+  }
+
+  function choose(ev, c, btn){
+    var btns = $("ev-choices").querySelectorAll(".choice");
+    btns.forEach(function(b){ b.disabled = true; });
+    btn.style.borderColor = "var(--gold)";
+
+    var bonus = Math.min(0.15, Math.floor((S.trust + S.chan)/25) * 0.05);
+    var ok = true, eff = c.e, text = c.r;
+    if (c.p !== undefined && Math.random() > c.p + bonus){
+      ok = false; eff = c.fe; text = c.fr;
+    }
+    eff = Object.assign({}, eff);
+    if (eff.money > 0) eff.money = Math.round(eff.money * (1 + Math.floor(S.chan/20)*0.1));
+
+    S.money += eff.money || 0;
+    S.trust = clamp(S.trust + (eff.trust||0));
+    S.chan  = clamp(S.chan + (eff.chan||0));
+    S.risk  = clamp(S.risk + (eff.risk||0));
+    S.turn += 1;
+
+    var res = $("ev-result");
+    res.innerHTML = (ok ? "" : "<b>翻车了。</b>") + text + "<br>" + deltaText(eff);
+    res.classList.remove("hidden");
+
+    logItems.unshift("第" + (S.turn*3) + "天 · " + ev.title + " → " + c.t);
+    $("log").innerHTML = logItems.slice(0,5).map(function(x){ return "<div>" + x + "</div>"; }).join("");
+
+    renderStats();
+    var next = $("btn-next");
+    next.textContent = (S.turn >= TURNS || S.money <= 0 || S.risk >= 100) ? "查看结局 →" : "继续 →";
+    next.classList.remove("hidden");
+    next.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+
+  function ending(){
+    var days = Math.min(90, S.turn*3);
+    var rank, title, story;
+    if (S.risk >= 100){
+      rank = "D"; title = "爆雷出局";
+      story = "风险攒满了：货被扣、账被查、客户跑路一起来。重生一次，步子还是迈太大了。下次记住——活下来，才有资格谈大亨。";
+    } else if (S.money <= 0){
+      rank = "D"; title = "资金链断裂";
+      story = "账上归零，仓库里全是卖不掉的货。你望着莫斯科的雪，想起上一世打工的日子——至少工资按月发。再重生一次吧。";
+    } else if (S.money >= 1500000){
+      rank = "S"; title = "俄语外贸大亨";
+      story = "90 天，3 万变 " + fmt(S.money) + "。莫斯科的批发市场里流传着你的名字，俄商们说：«С ним можно работать»（跟他做生意，放心）。顺桥的大旗，插在了红场边上。";
+    } else if (S.money >= GOAL){
+      rank = "A"; title = "百万大亨达成";
+      story = "90 天做到 " + fmt(S.money) + "，目标达成！从 3 万启动资金到百万身家，你的俄语和重生记忆功不可没。下一步：把生意做成公司。";
+    } else if (S.money >= 500000){
+      rank = "B"; title = "小老板站稳了";
+      story = "90 天做到 " + fmt(S.money) + "，离大亨只差一步。盘子已经转起来了，再给自己 90 天，故事完全不一样。";
+    } else if (S.money >= 150000){
+      rank = "C"; title = "小有积蓄";
+      story = "90 天做到 " + fmt(S.money) + "，比打工强，但离大亨还远。复盘一下：是选品错了，还是太保守了？";
+    } else {
+      rank = "C"; title = "重生了个寂寞";
+      story = "90 天只做到 " + fmt(S.money) + "。重生记忆没用好，俄语优势没发挥。下次大胆一点——风口不等人。";
+    }
+    $("end-rank").textContent = rank;
+    $("end-title").textContent = title;
+    $("end-story").textContent = story;
+    $("end-money").textContent = "¥" + fmt(Math.max(0,S.money));
+    $("end-days").textContent = days + " 天";
+    $("end-trust").textContent = S.trust;
+    $("end-chan").textContent = S.chan;
+    $("screen-game").classList.add("hidden");
+    $("screen-end").classList.remove("hidden");
+    window.scrollTo(0,0);
+    S._rank = rank; S._title = title; S._days = days;
+  }
+
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    setTimeout(function(){ t.classList.remove("show"); }, 1800);
+  }
+
+  function startGame(){
+    reset();
+    $("screen-start").classList.add("hidden");
+    $("screen-end").classList.add("hidden");
+    $("screen-game").classList.remove("hidden");
+    window.scrollTo(0,0);
+    showEvent();
+  }
+
+  $("btn-start").addEventListener("click", startGame);
+  $("btn-again").addEventListener("click", startGame);
+  $("btn-next").addEventListener("click", function(){
+    if (S.turn >= TURNS || S.money <= 0 || S.risk >= 100) ending();
+    else { showEvent(); window.scrollTo(0,0); }
+  });
+  $("btn-copy").addEventListener("click", function(){
+    var text = "《重生之我是俄语外贸大亨》战绩：" + S._days + " 天，3 万做到 ¥" +
+      fmt(Math.max(0,S.money)) + "，评级 " + S._rank + "（" + S._title + "）。你能比我赚得多吗？";
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("战绩已复制"); },
+        function(){ toast("复制失败，请长按选择文字"); });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast("战绩已复制"); }
+      catch(e){ toast("复制失败"); }
+      document.body.removeChild(ta);
+    }
+  });
+})();
+</script>
+</body>
+</html>
